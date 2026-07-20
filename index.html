@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acoustic DOA Console — Gunshot Direction Finding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="console">
+
+  <!-- ============ HEADER ============ -->
+  <header class="console-header">
+    <div class="brand">
+      <span class="brand-mark">◎</span>
+      <div class="brand-text">
+        <h1>ACOUSTIC&nbsp;DOA&nbsp;CONSOLE</h1>
+        <p>Microphone Array-Based Direction of Arrival &mdash; Gunshot Detection</p>
+      </div>
+    </div>
+    <div class="status-pill" id="status-pill">
+      <span class="dot"></span> ARRAY ONLINE &middot; 4 MICS
+    </div>
+  </header>
+
+  <div class="console-body">
+
+    <!-- ============ LEFT: CONTROLS ============ -->
+    <section class="panel panel-controls">
+      <h2 class="panel-title">01 &mdash; FIRE SIMULATION</h2>
+
+      <div class="field">
+        <label for="angle-slider">Bearing (deg from East, CCW)</label>
+        <div class="slider-row">
+          <input type="range" id="angle-slider" min="0" max="359" value="90">
+          <span class="value-readout" id="angle-value">90&deg;</span>
+        </div>
+      </div>
+
+      <div class="field checkbox-field">
+        <label>
+          <input type="checkbox" id="random-angle-toggle" checked>
+          Randomize bearing on fire
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="distance-slider">Source distance (m)</label>
+        <div class="slider-row">
+          <input type="range" id="distance-slider" min="5" max="500" value="50">
+          <span class="value-readout" id="distance-value">50 m</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="snr-slider">Signal-to-noise ratio (dB)</label>
+        <div class="slider-row">
+          <input type="range" id="snr-slider" min="-5" max="35" value="15">
+          <span class="value-readout" id="snr-value">15 dB</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="fire-btn">
+        <span class="btn-icon">&#9679;</span> FIRE SIMULATED SHOT
+      </button>
+
+      <button class="btn btn-ghost" id="clear-btn">Clear History</button>
+
+      <div class="last-result" id="last-result">
+        <p class="muted">No event yet. Fire a simulated shot to begin.</p>
+      </div>
+
+      <h2 class="panel-title panel-title-secondary">HOW IT WORKS</h2>
+      <ol class="method-list">
+        <li>4-mic square array (0.6 m spacing) modeled far-field.</li>
+        <li>Synthetic broadband impulse propagated to each mic with true TDOA.</li>
+        <li>Onset detector flags impulsive events via short-time energy.</li>
+        <li>GCC-PHAT estimates pairwise time delays between mics.</li>
+        <li>Least-squares solves the arrival direction from the delays.</li>
+      </ol>
+    </section>
+
+    <!-- ============ CENTER: SCOPE ============ -->
+    <section class="panel panel-scope">
+      <h2 class="panel-title">02 &mdash; DIRECTION SCOPE</h2>
+      <div class="scope-wrap">
+        <svg id="scope-svg" viewBox="0 0 400 400"></svg>
+        <div class="scope-legend">
+          <span><i class="swatch swatch-actual"></i> Actual bearing</span>
+          <span><i class="swatch swatch-estimated"></i> Estimated bearing</span>
+        </div>
+      </div>
+
+      <h2 class="panel-title panel-title-secondary">REFERENCE CHANNEL WAVEFORM (MIC 0)</h2>
+      <svg id="waveform-svg" viewBox="0 0 700 140" class="waveform-svg"></svg>
+    </section>
+
+    <!-- ============ RIGHT: STATS + HISTORY ============ -->
+    <section class="panel panel-data">
+      <h2 class="panel-title">03 &mdash; SESSION STATS</h2>
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Total Events</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-detected">0</span>
+          <span class="stat-label">Detected</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-error">&mdash;</span>
+          <span class="stat-label">Avg Error (deg)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-confidence">&mdash;</span>
+          <span class="stat-label">Avg Confidence</span>
+        </div>
+      </div>
+
+      <h2 class="panel-title panel-title-secondary">EVENT LOG</h2>
+      <div class="table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time (UTC)</th>
+              <th>Actual&deg;</th>
+              <th>Est.&deg;</th>
+              <th>Err&deg;</th>
+              <th>Conf</th>
+            </tr>
+          </thead>
+          <tbody id="log-body">
+            <tr><td colspan="6" class="muted">No events logged.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="console-footer">
+    Mini Project &mdash; Microphone Array-Based Direction of Arrival for Gunshot Detection &middot; Flask + SQLite + NumPy
+  </footer>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
